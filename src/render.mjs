@@ -304,7 +304,7 @@ export function buildOutputs(files){
         <div>
           ${solo ? "" : `<p class="lede">現場で培った経験を、あなたのギターへ。</p>
           <p class="lplace"><span class="chip or">小岩のスタジオ／オンライン対応</span></p>`}
-          ${solo ? "" : `<ul class="lstats big">${D.lessonStats.map(x=>`<li class="card">${x.tag?`<i class="ltag">${esc(x.tag)}</i>`:""}<b>${esc(x.v)}<small>${esc(x.u)}</small></b><span>${esc(x.l)}</span></li>`).join("")}</ul>`}
+          ${solo || !D.lessonStats.length ? "" : `<ul class="lstats big">${D.lessonStats.map(x=>`<li class="card">${x.tag?`<i class="ltag">${esc(x.tag)}</i>`:""}<b>${esc(x.v)}<small>${esc(x.u)}</small></b><span>${esc(x.l)}</span></li>`).join("")}</ul>`}
           ${D.trialProof ? `<p class="trial-proof"><span aria-hidden="true"></span>${esc(D.trialProof)}</p>` : ""}
           <div class="card trial ${ph("lesson")}"><div><span class="chip or">FIRST</span><b>体験レッスン</b><small>初回のみ・60分・ギターはスタジオで借りられます<br>スタジオで受ける場合は、スタジオ代（1時間 約1,500円）が別にかかります（当日スタジオで）。オンラインはかかりません</small></div><div class="p">¥${yen(L.trial.price)}</div>
             <ol class="tsteps">${(P.lesson.trialSteps||[]).map((t,i)=>`<li><span>${i+1}</span>${esc(t)}</li>`).join("")}</ol>
@@ -351,7 +351,7 @@ export function buildOutputs(files){
     </div><i class="seam" aria-hidden="true"></i></section>`;
   }
   /* 2026-10-27 試し：レッスンは専用ページ（lesson.html）に分ける。トップはお仕事を探している人向けにして、レッスンは短い案内だけ */
-  const statsHTML = () => `<ul class="lt-stats">${D.lessonStats.map(x=>`<li><b>${esc(x.v)}<small>${esc(x.u)}</small></b><span>${esc(x.l)}</span></li>`).join("")}</ul>`;
+  const statsHTML = () => !D.lessonStats.length ? "" : `<ul class="lt-stats">${D.lessonStats.map(x=>`<li><b>${esc(x.v)}<small>${esc(x.u)}</small></b><span>${esc(x.l)}</span></li>`).join("")}</ul>`;
   function lessonTeaser(){
     return `<section class="s sbg lteaser" id="lesson"><div class="wrap">
       ${sh("05","Lesson","ギターレッスン")}
