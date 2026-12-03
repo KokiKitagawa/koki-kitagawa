@@ -130,6 +130,15 @@
     hint.textContent = mode === "studio" ? "1つ選んでください（対面は2日後から）" : "1つ選んでください（オンラインは翌日から）";
     setTimeout(() => go(2), 160);
   }));
+  /* 2026-12-03：レッスンのページの「いちばん早い体験」から来たとき（?t=時刻&m=studio|online）、その受け方と日時を選んだ状態で日時の画面へ（まだ空いているときだけ日時も選ぶ） */
+  (function(){
+    const q = new URLSearchParams(location.search), t = Number(q.get("t")), m = q.get("m");
+    if(!t || !/^(studio|online)$/.test(m)) return;
+    const r = form.querySelector(`input[name="mode"][value="${m}"]`); if(!r) return;
+    r.checked = true; mode = m;
+    hint.textContent = mode === "studio" ? "1つ選んでください（対面は2日後から）" : "1つ選んでください（オンラインは翌日から）";
+    loading.then(() => { if((slots || []).some(s => s.s === t && (m === "online" ? s.on !== 0 : s.st))){ pick = [t]; day = dayKey(t); } go(2); });
+  })();
   form.querySelectorAll(".yk-mode .kc").forEach(l => l.addEventListener("click", e => { const r = l.querySelector("input"); if (r.checked && step === 1 && e.target === r && mode === r.value) setTimeout(() => go(2), 160); }));
 
   const avail = () => (slots || []).filter(s => mode === "online" ? s.on !== 0 : s.st);

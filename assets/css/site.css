@@ -2187,3 +2187,78 @@ section.s.lteach{padding:clamp(44px,6vw,80px) 0 clamp(8px,2vw,24px)}
 /* 2026-11-24 お仕事の欄の Plick Pluck の案内（小さく1行） */
 .ag-note{margin:14px 0 0;font-size:12.5px;line-height:1.7;color:var(--sub);opacity:.85}
 .ag-note a{color:inherit}
+
+/* 2026-12-03 見出しをレコードの曲番号の形に（A1・A2…／B1・B2）。小さな盤と曲番号、のびる線、その下に見出しと日本語を横並び */
+.sh.trk{display:block}
+.sh.trk .no{display:flex;align-items:center;gap:12px;padding:0;margin:0 0 18px;font:700 12px/1 var(--en);letter-spacing:.22em;color:var(--sub)}
+.sh.trk .no::before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,var(--or) 0 2px,transparent 2.5px 4px,rgba(255,255,255,.18) 4.5px 5px,transparent 5.5px),#11131b;box-shadow:inset 0 0 0 1px var(--line2)}
+.sh.trk .no::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.sh.trk .tk-c{color:var(--or-hi)}
+.sh.trk h2{display:inline;font:800 clamp(34px,4.4vw,58px)/1 var(--en);font-stretch:78%;letter-spacing:.005em;text-transform:none}
+.sh.trk p{display:inline;margin:0 0 0 18px;font-size:14px;letter-spacing:.1em;color:var(--sub);vertical-align:.35em}
+@media (max-width:820px){
+  .sh.trk .no{margin-bottom:14px}
+  .sh.trk h2{display:block;font-size:40px}
+  .sh.trk p{display:block;margin:10px 0 0;vertical-align:0}
+}
+
+/* 2026-12-03 レッスンのページ：いちばん早い体験の日時（予約の空き枠から） */
+.nx{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:20px 0 0;padding:11px 18px 11px 15px;border-radius:999px;background:rgba(8,11,19,.55);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink);font-size:13.5px;line-height:1.3;text-decoration:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:box-shadow .2s}
+.nx[hidden]{display:none}
+.nx:hover{box-shadow:inset 0 0 0 1px var(--or)}
+.nx-dot{width:8px;height:8px;border-radius:50%;background:var(--or);box-shadow:0 0 0 0 var(--or-soft)}
+@media (prefers-reduced-motion:no-preference){.nx-dot{animation:nx-p 2s ease-out infinite}}
+@keyframes nx-p{0%{box-shadow:0 0 0 0 rgba(255,116,23,.55)}100%{box-shadow:0 0 0 9px rgba(255,116,23,0)}}
+.nx-l{color:var(--sub);font-size:12.5px}
+.nx-t{font:800 15px/1 var(--en);letter-spacing:.02em}
+.nx-m{font-size:11px;font-weight:700;color:var(--or-hi);padding:3px 8px;border-radius:999px;background:var(--or-soft)}
+.nx-a{color:var(--or-hi)}
+.nx-h{margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,255,255,.45);font-size:11px;font-weight:700;opacity:.92}
+.nx{flex-wrap:nowrap;white-space:nowrap}
+[data-next-h]{white-space:nowrap}
+@media (max-width:820px){.nx{gap:8px;padding:10px 14px 10px 13px;font-size:13px}.nx-t{font-size:14px}}
+[data-next-h]{flex:none;display:inline-flex;align-items:center}[data-next-h] .nx-h{white-space:nowrap}
+
+/* 2026-12-03 レッスンのページの料金：「月に何回？」で切り替わる1枚のカード（.pcalc） */
+.pcalc{position:relative;overflow:hidden;margin:0 0 8px;padding:clamp(22px,3vw,34px)}
+.pc-r{position:absolute;opacity:0;pointer-events:none}
+.pc-q{margin:0 0 14px;font-size:14px;font-weight:700;color:var(--sub);letter-spacing:.06em}
+.pc-seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:5px;border-radius:999px;background:rgba(8,11,19,.45);box-shadow:inset 0 0 0 1px var(--line2)}
+.pc-b{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:999px;font-size:14px;font-weight:800;color:var(--sub);cursor:pointer;transition:background .2s,color .2s}
+.pc-b:hover{color:var(--ink)}
+.pc-b em{font-style:normal;font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;color:var(--or-hi);background:var(--or-soft)}
+#pc0:checked~.pc-seg [for=pc0],#pc1:checked~.pc-seg [for=pc1],#pc2:checked~.pc-seg [for=pc2],#pc3:checked~.pc-seg [for=pc3]{background:var(--or);color:#fff}
+#pc0:checked~.pc-seg [for=pc0] em,#pc1:checked~.pc-seg [for=pc1] em,#pc2:checked~.pc-seg [for=pc2] em,#pc3:checked~.pc-seg [for=pc3] em{color:#fff;background:rgba(255,255,255,.22)}
+.pc-r:focus-visible~.pc-seg{outline:2px solid var(--or-hi);outline-offset:3px}
+.pc-p{display:none;align-items:flex-end;justify-content:space-between;gap:16px;margin-top:24px}
+#pc0:checked~.pc-out [data-i="0"],#pc1:checked~.pc-out [data-i="1"],#pc2:checked~.pc-out [data-i="2"],#pc3:checked~.pc-out [data-i="3"]{display:flex}
+@media (prefers-reduced-motion:no-preference){.pc-p{animation:rise .35s cubic-bezier(.2,.7,.2,1) both}}
+.pc-n{display:block;font-size:18px;font-weight:800}
+.pc-c{display:block;margin-top:6px;font-size:13px;color:var(--sub)}
+.pc-r2{text-align:right}
+.pcalc .p{font:800 clamp(34px,4vw,46px)/1 var(--en);letter-spacing:-.01em}
+.pcalc .p small{font:700 13px/1 var(--jp);color:var(--sub);margin-left:4px}
+.pcalc .per{margin-top:8px;font-size:13px;color:var(--sub)}
+.pcalc .per em{display:block;margin-top:4px;font-style:normal;font-weight:800;color:var(--or-hi)}
+@media (max-width:560px){
+  .pc-seg{border-radius:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pc-b{border-radius:14px}
+  .pc-p{flex-direction:column;align-items:flex-start}
+  .pc-r2{text-align:left}
+}
+.pcalc .p{white-space:nowrap}
+
+/* 2026-12-03 CAREER・CONTACT の背景：ぼかした写真をやめて、五線譜の線＋色の光に（サイトの五線譜とそろえる。北川くん「他のサイトとかぶらないように」） */
+.pbg i{background-image:none!important;opacity:1;filter:none}
+.pbg.blue i{background:radial-gradient(60% 50% at 78% 30%,rgba(77,125,255,.30),transparent 70%),radial-gradient(45% 40% at 15% 85%,rgba(120,80,255,.18),transparent 70%)}
+.pbg.amber i{background:radial-gradient(55% 50% at 20% 35%,rgba(255,116,23,.22),transparent 70%),radial-gradient(45% 45% at 85% 80%,rgba(255,154,77,.14),transparent 70%)}
+.pbg::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.55;
+  background:repeating-linear-gradient(180deg,rgba(190,205,235,.16) 0 1px,transparent 1px 10px) 0 0/100% 41px no-repeat;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+.pbg::before{background:
+  repeating-linear-gradient(180deg,rgba(190,205,235,.15) 0 1px,transparent 1px 11px) 0 22%/100% 45px no-repeat,
+  repeating-linear-gradient(180deg,rgba(190,205,235,.11) 0 1px,transparent 1px 11px) 0 58%/100% 45px no-repeat,
+  repeating-linear-gradient(180deg,rgba(190,205,235,.08) 0 1px,transparent 1px 11px) 0 90%/100% 45px no-repeat}
+.pbg::after,.pbg.amber::after{background:linear-gradient(180deg,rgba(8,11,19,.9) 0%,rgba(8,11,19,0) 18%,rgba(8,11,19,0) 82%,rgba(8,11,19,.95) 100%)!important}
+.pbg.blue i{background:radial-gradient(60% 50% at 80% 25%,rgba(77,125,255,.34),transparent 70%),radial-gradient(45% 40% at 10% 85%,rgba(120,80,255,.22),transparent 70%)}
+.pbg.amber i{background:radial-gradient(55% 50% at 15% 30%,rgba(255,116,23,.28),transparent 70%),radial-gradient(45% 45% at 90% 85%,rgba(255,154,77,.18),transparent 70%)}

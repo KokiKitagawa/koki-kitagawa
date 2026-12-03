@@ -86,7 +86,9 @@ export function buildOutputs(files){
   const snsHTML = (label=false) => SNS.map(([k,i,n]) => `<a class="c-${i}" href="${P.links[k]}" target="_blank" rel="noopener" aria-label="${n}">${svg(i)}${label?`<span>${n}</span>`:""}</a>`).join("");
   const pic = (k, alt, cls="") => `<img src="${IMG[k]}" alt="${esc(alt)}" loading="lazy" decoding="async" class="${cls}">`;
   const swipe = k => `<div class="swipe" aria-hidden="true"><span>横にスワイプ</span><span class="dots">${Array.from({length:k},(_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</span></div>`;
-  const sh = (no, en, jp) => `<div class="sh"><span class="no">${no}</span><h2>${en}</h2><p>${jp}</p></div>`;
+  /* 2026-12-03：見出しはレコードの曲番号の形（A面＝お仕事、B面＝レッスン・連絡）。北川くん「他のサイトとかぶらないように」 */
+  const TRK = {"01":"A1","02":"A2","03":"A3","04":"A4","05":"B1","06":"B2"};
+  const sh = (no, en, jp) => `<div class="sh trk"><span class="no"><span class="tk-c">${TRK[no]||no}</span></span><h2>${en}</h2><p>${jp}</p></div>`;
   const yen = n => n.toLocaleString("ja-JP");
 
   const comp = C.filter(c => c.category==="compose"), gtr = C.filter(c => c.category==="guitar"), kara = C.filter(c => c.category==="karaoke");
@@ -296,6 +298,24 @@ export function buildOutputs(files){
         ${pick(p.name)}${GL}</li>`; };
     /* 月謝・単発のボタン：予約ページがあるときは「体験から始める」（気になるプランを予約ページへ渡す） */
     function pick(n){ return D.yoyaku ? "" :   /* 2026-10-28：予約ページがあるときは、月謝・単発のカードにボタンを出さない（北川くん「全部体験から始めるは気持ち悪い」）。入口は体験のカードの1つだけ */ `<button class="pick" type="button" data-open="レッスン" data-plan="${esc(n)}">このプランを選ぶ</button>`; }
+    function plansOld(){ return `<ul class="plans hs" id="plans">${L.monthly.map(plan).join("")}
+            <li class="card plan ${ph("guitars")}"><div class="nm">単発</div><div class="ct">60分×1回</div><div class="p">¥${yen(base)}<small>/ 回</small></div><div class="per">好きなときに1回から</div>
+            ${pick("単発")}${GL}</li></ul>${swipe(L.monthly.length+1)}`; }
+    /* 2026-12-03：レッスンのページの料金は「月に何回？」を選ぶと切り替わる1枚のカード（北川くん「他のサイトとかぶらないように」）。JS なしでも動く（ラジオボタン＋CSS）。最初は人気の月4回 */
+    function pcalc(){
+      const opts = [{name:"単発", count:1, price:base, single:true}, ...L.monthly];
+      const def = Math.max(0, opts.findIndex(o => o.rec));
+      return `<div class="card pcalc" id="plans">
+        ${opts.map((o,i)=>`<input class="pc-r" type="radio" name="pcalc" id="pc${i}" ${i===def?"checked":""}>`).join("")}
+        <p class="pc-q">月に何回かよいますか？</p>
+        <div class="pc-seg">${opts.map((o,i)=>`<label for="pc${i}" class="pc-b${o.rec?" rec":""}">${o.single?"単発":`月${o.count}回`}${o.rec?`<em>人気</em>`:""}</label>`).join("")}</div>
+        <div class="pc-out">${opts.map((o,i)=>{ const per = Math.round(o.price/o.count), save = base*o.count - o.price;
+          return `<div class="pc-p" data-i="${i}">
+            <div class="pc-l"><b class="pc-n">${o.single?"単発レッスン":`月謝 ${esc(o.name)}`}</b><span class="pc-c">60分×${o.count}回</span></div>
+            <div class="pc-r2"><div class="p">¥${yen(o.price)}<small>${o.single?"/ 回":"/ 月"}</small></div>
+            <div class="per">${o.single?"好きなときに1回から":`1回あたり ¥${yen(per)}`}${save>0?`<em>単発より月¥${yen(save)}おトク</em>`:""}</div></div></div>`; }).join("")}</div>
+        ${GL}</div>`;
+    }
     return `<section class="s sbg" id="lesson">${solo ? `<i class="seam-t" aria-hidden="true"></i>` : ""}<div class="wrap">
       ${solo && (whos() + voices()) ? `<div class="ltrust" id="trust">${whos()}${voices()}</div>` : ""}
       ${solo ? sh(no,"Price","料金と体験レッスン") : sh(no,"Lesson","ギターレッスン")}
@@ -310,9 +330,7 @@ export function buildOutputs(files){
             <ol class="tsteps">${(P.lesson.trialSteps||[]).map((t,i)=>`<li><span>${i+1}</span>${esc(t)}</li>`).join("")}</ol>
             ${D.yoyaku ? `<a class="pick or" href="yoyaku.html">空いている日時を見て予約する</a>` : D.booking ? `<button class="pick or" type="button" data-book>空いている日時を見て予約する</button>` : `<button class="pick or" type="button" data-open="レッスン" data-plan="体験レッスン">体験を申し込む</button>`}${GL}</div>
           ${D.yoyaku ? `<p class="plans-lead"><b>月謝・単発のプランは、体験のあとにゆっくり選べます。</b></p>` : ""}
-          <ul class="plans hs" id="plans">${L.monthly.map(plan).join("")}
-            <li class="card plan ${ph("guitars")}"><div class="nm">単発</div><div class="ct">60分×1回</div><div class="p">¥${yen(base)}<small>/ 回</small></div><div class="per">好きなときに1回から</div>
-            ${pick("単発")}${GL}</li></ul>${swipe(L.monthly.length+1)}
+          ${solo ? pcalc() : plansOld()}
           <p class="small lnote" style="margin:14px 0 0">料金はすべて税込です。スタジオで受ける場合、スタジオ代（1時間 約1,500円）が別にかかります。オンラインはかかりません。</p>
           <details class="acc open-card les-info"><summary><b>受付の時間・お支払い・キャンセル</b></summary><div class="in">
             <table class="hours"><tr><th>水・木・金</th><td>16〜23時</td></tr>
@@ -376,6 +394,7 @@ export function buildOutputs(files){
         <p class="name">KOKI KITAGAWA</p>
         <p class="lead">ライブ・TV・レコーディングの現場で弾いているギタリストが、直接教えます。小岩のスタジオとオンラインで、初心者からプロを目指す方まで。</p>
         <div class="cta">${book}<a class="btn line" href="#plans">料金を見る</a></div>
+        ${D.yoyaku ? `<a class="nx" data-next hidden href="yoyaku.html"><i class="nx-dot" aria-hidden="true"></i><span class="nx-l">最短の体験</span><b class="nx-t"></b><span class="nx-m"></span><span class="nx-a" aria-hidden="true">→</span></a>` : ""}
         ${statsHTML()}
       </div>
     </section>`;
@@ -558,7 +577,7 @@ export function buildOutputs(files){
   const bookModal = D.booking && !D.yoyaku ? `<div class="bk" id="bk" hidden role="dialog" aria-modal="true" aria-label="体験レッスンの予約"><div class="bk-in"><div class="bk-top"><b>体験レッスンの予約</b><button class="x" type="button" data-book-close aria-label="閉じる">×</button></div><iframe title="体験レッスンの予約カレンダー" data-src="${esc(D.bookingEmbed)}" loading="lazy"></iframe><a class="small" href="${esc(D.booking)}" target="_blank" rel="noopener">うまく表示されないときは、こちらから予約ページを開いてください</a></div></div>` : "";
   const main = hero()+band(["Guitar","Compose","Arrange","Live Support"])+profile()+career()+works()+clients()+band(["Lesson","Beginner","Online","Pro"],true)+lessonTeaser()+contact()+bookModal;
   /* 2026-11-12：はじめての人が知りたい「こんな方が来ています」「生徒さんの声」を、講師の欄のすぐ下（料金の前）へ（北川くん） */
-  const lessonMain = lessonHero()+teacher()+lesson("01", true);   /* こんな方・生徒さんの声は lesson() の中、PRICE の見出しの上（同じ背景のまま） */
+  const lessonMain = lessonHero()+teacher()+lesson("05", true);   /* こんな方・生徒さんの声は lesson() の中、PRICE の見出しの上（同じ背景のまま） */
 
   const url = p.siteUrl;
   const meta = `<link rel="canonical" href="${url}">\n<meta property="og:url" content="${url}">\n<meta property="og:image" content="${url}${IMG.ogp}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="ギターを弾く北川弘喜。書けるギタリスト、弾ける作曲家。">`;
@@ -579,7 +598,7 @@ export function buildOutputs(files){
   const ldSite = {"@context":"https://schema.org","@type":"WebSite","name":"北川弘喜 Koki Kitagawa","alternateName":["北川弘喜","Koki Kitagawa","KOKI KITAGAWA"],"url":url,"inLanguage":"ja"};
   const HOURS = [[["Wednesday","Thursday","Friday"],"16:00"],[["Saturday","Sunday"],"12:00"],[["Monday","Tuesday"],"18:00"]].map(([d,o]) => ({"@type":"OpeningHoursSpecification","dayOfWeek":d,"opens":o,"closes":"23:00"}));
   const ldLesson = {"@context":"https://schema.org","@type":"Service","name":"北川弘喜のギターレッスン（小岩・オンライン）","serviceType":"ギターレッスン",
-    "description":`ギタリスト・作曲家 北川弘喜のギターレッスン。JR小岩駅近くのスタジオ（サウンドスタジオM小岩店）とオンライン（Google Meet）で、初心者からプロを目指す方まで。3歳から受けられます。体験レッスン60分 ${yen(site.lessonPlans.trial.price)}円。`,
+    "description":`ギタリスト・作曲家 北川弘喜のギターレッスン。JR小岩駅近くのスタジオ（サウンドスタジオM小岩店）とオンライン（Google Meet）で、初心者からプロを目指す方まで。未就学のお子さまから受けられます。体験レッスン60分 ${yen(site.lessonPlans.trial.price)}円。`,
     "image":url+IMG.ogpLesson,"provider":{"@type":"Person","@id":url+"#person","name":p.name,"url":url},"hoursAvailable":HOURS,"areaServed":[{"@type":"Place","name":"東京都江戸川区 小岩"},{"@type":"Place","name":"オンライン"}],
     "availableChannel":{"@type":"ServiceChannel","serviceLocation":{"@type":"Place","name":"サウンドスタジオM小岩店","address":{"@type":"PostalAddress","addressRegion":"東京都","addressLocality":"江戸川区","streetAddress":"西小岩1-27-16 オルフェウスビル4F"}}},
     "offers":[{"@type":"Offer","name":"体験レッスン（60分）","price":site.lessonPlans.trial.price,"priceCurrency":"JPY"},{"@type":"Offer","name":"単発レッスン（60分）","price":site.lessonPlans.single.price,"priceCurrency":"JPY"},
@@ -604,7 +623,7 @@ export function buildOutputs(files){
     if(D.yoyaku) html = html.split('<button class="btn or" type="button" data-open="レッスン">レッスンを申し込む</button>').join('<a class="btn or' + (D.lineAdd ? ' only-pc' : '') + '" href="yoyaku.html">体験レッスンを予約</a>'
     + (D.lineAdd ? `<a class="btn or ln-btn only-sp" href="${esc(D.lineAdd)}" target="_blank" rel="noopener">${LINE_ICON}LINEで体験予約</a>` : ''));
     else if(D.booking) html = html.split('data-open="レッスン">レッスンを申し込む').join('data-book>体験レッスンを予約');
-    html = html.split('<button class="btn gr sm" type="button" data-open="お仕事">仕事を依頼する</button>').join(D.yoyaku ? '<a class="btn or sm only-pc" href="yoyaku.html">体験レッスンを予約</a>' : '');
+    html = html.split('<button class="btn gr sm" type="button" data-open="お仕事">仕事を依頼する</button>').join(D.yoyaku ? '<a class="btn or sm only-pc" href="yoyaku.html" data-next-h>体験レッスンを予約</a>' : '');
     html = html.split('<button class="btn gr" type="button" data-open="お仕事">お仕事依頼</button>').join('');
     html = html.split('<button class="btn gr" type="button" data-open="お仕事">仕事を依頼する</button>').join('<a class="btn gr" href="./#contact">仕事を依頼する</a>');
     for(const id of ["profile","career","works","clients","contact"]) html = html.split(`href="#${id}"`).join(`href="./#${id}"`);
@@ -612,7 +631,7 @@ export function buildOutputs(files){
       .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="ギタリスト・作曲家 北川弘喜のギターレッスン。JR小岩駅近くのスタジオとオンラインで、初心者からプロを目指す方まで。体験レッスン60分 ${yen(D.lessonPlans.trial.price)}円。">`)
       .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="北川弘喜のギターレッスン（小岩・オンライン）">')
       /* 2026-10-28：LINE などで送ったときの説明文もレッスン向けに */
-      .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="JR小岩駅から約4分のスタジオとオンラインのギターレッスン。初心者からプロ志向まで、3歳から。体験レッスン60分 ${yen(D.lessonPlans.trial.price)}円。">`)
+      .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="JR小岩駅から約4分のスタジオとオンラインのギターレッスン。初心者からプロ志向まで。未就学のお子さまも受けられます。体験レッスン60分 ${yen(D.lessonPlans.trial.price)}円。">`)
       /* 2026-10-27：LINE などで送ったときの画像は、レッスン用（tools/make-share-images.py で書き出す） */
       .split(`${url}${IMG.ogp}`).join(`${url}${IMG.ogpLesson}`)
       .replace(/<meta property="og:image:alt" content="[^"]*">/, '<meta property="og:image:alt" content="ギターを持つ北川弘喜。北川弘喜のギターレッスン、体験レッスン60分。">')
@@ -644,7 +663,7 @@ export function buildOutputs(files){
       "> " + p.headline + "。ギタリスト・作曲家・編曲家・ギター講師。東京都江戸川区。", "",
       "## プロフィール", ...p.bio.map(b => "- " + b), "",
       "## お仕事", "- できること：" + cd, "- " + p.canDo.note, "- ご依頼・お問い合わせ（メール）：" + url + "#contact", "",
-      "## ギターレッスン", "- JR小岩駅近くのスタジオ（サウンドスタジオM小岩店）とオンライン（Google Meet）。初心者からプロ志向まで、3歳から。",
+      "## ギターレッスン", "- JR小岩駅近くのスタジオ（サウンドスタジオM小岩店）とオンライン（Google Meet）。初心者からプロ志向まで。未就学のお子さまも受けられます。",
       "- 体験レッスン 60分 " + yen(L.trial.price) + "円（スタジオの場合はスタジオ代が別）／単発 60分 " + yen(L.single.price) + "円／月謝 " + L.monthly.map(m => m.name + " " + yen(m.price) + "円").join("・"),
       "- くわしく・体験の予約：" + url + "lesson.html", "",
       "## リンク", "- 公式サイト：" + url, ...Object.entries(p.links).filter(([,v]) => v).map(([k,v]) => "- " + k + "：" + v), ""
