@@ -498,8 +498,8 @@ document.querySelectorAll(".tl-more").forEach(btn => btn.addEventListener("click
 
 /* 2026-12-03：レッスンのページに「いちばん早い体験」の日時を出す（予約の裏側の空き枠から）。押すとその日時を選んだ状態で予約ページへ。読めないときは何も出さない */
 (function(){
-  const nx = document.querySelector("[data-next]"), hb = document.querySelector("[data-next-h]"), cf = document.getElementById("cfg");
-  if(!(nx || hb) || !cf) return;
+  const nx = document.querySelector("[data-next]"), bk = document.querySelectorAll("[data-next-b]"), hb = document.querySelector("[data-next-h]"), cf = document.getElementById("cfg");
+  if(!(nx || hb || bk.length) || !cf) return;
   const CFG = JSON.parse(cf.textContent); if(!CFG.api) return;
   fetch(CFG.api + "?a=slots", {cache:"no-store"}).then(r => r.json()).then(r => {
     if(!r || !r.ok || !Array.isArray(r.slots)) return;
@@ -509,6 +509,11 @@ document.querySelectorAll(".tl-more").forEach(btn => btn.addEventListener("click
     const href = `yoyaku.html?t=${c.s}&m=${m}`;
     if(nx){ nx.querySelector(".nx-t").textContent = `${md} ${hm}〜`; nx.querySelector(".nx-m").textContent = m === "studio" ? "対面" : "オンライン"; nx.href = href; nx.hidden = false;
       nx.addEventListener("click", () => { if(window.gtag) gtag("event", "next_slot_click"); }); }
+    /* 2026-12-04：1つにまとめた予約ボタンの中に日時を出す。予約ページのボタンはその日時を選んだ状態へ、LINE のボタンは行き先そのまま */
+    bk.forEach(b => { const s = b.querySelector("[data-next-s]"); if(!s) return;
+      s.textContent = `最短 ${md} ${hm}〜・${m === "studio" ? "対面" : "オンライン"}`; s.hidden = false;
+      if(!b.hasAttribute("data-line")) b.href = href;
+      b.addEventListener("click", () => { if(window.gtag) gtag("event", "next_slot_click"); }); });
     if(hb){ hb.innerHTML = `体験を予約<small class="nx-h">最短 ${md}</small>`; hb.href = href; }   /* 上のバーは幅が少ないので「体験を予約」に短くする */
   }).catch(() => {});
 })();

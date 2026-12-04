@@ -384,17 +384,20 @@ export function buildOutputs(files){
     </div><i class="seam" aria-hidden="true"></i></section>`;
   }
   function lessonHero(){
-    const book = D.yoyaku ? (D.lineAdd ? `<a class="btn or ln-btn only-sp" href="${esc(D.lineAdd)}" target="_blank" rel="noopener">${LINE_ICON}LINEで体験予約</a><a class="btn or only-pc" href="yoyaku.html">体験レッスンを予約</a>` : `<a class="btn or" href="yoyaku.html">体験レッスンを予約</a>`) : `<a class="btn or" href="#lesson">体験レッスン</a>`;
+    /* 2026-12-04：ボタンは1つにまとめ、ボタンの中に「最短の体験」の日時（main.js が入れる）。「料金を見る」は下の小さい文字のリンクに（松田さんのサイトの2つ並びのボタンとかぶらないように・北川くん） */
+    const sub = `<small class="bk-s" data-next-s hidden></small>`;
+    const one = (cls, href, label, icon="", ext="") => `<a class="btn or bk1 ${cls}" href="${href}"${ext} data-next-b>${icon}<span class="bk-tx"><span class="bk-m">${label}</span>${sub}</span><span class="bk-a" aria-hidden="true">→</span></a>`;
+    const book = D.yoyaku ? (D.lineAdd ? one("ln-btn only-sp", esc(D.lineAdd), "LINEで体験予約", LINE_ICON, ` target="_blank" rel="noopener" data-line`) + one("only-pc", "yoyaku.html", "体験レッスンを予約") : one("", "yoyaku.html", "体験レッスンを予約")) : `<a class="btn or" href="#lesson">体験レッスン</a>`;
     return `<section class="hero lhero" id="top" aria-label="北川弘喜のギターレッスン">
       <i class="hero-blur" aria-hidden="true" style="background-image:url('${IMG.lesson}')"></i>
       <picture><img src="${IMG.lesson}" alt="ギターを持ち、こちらを見てほほえむ北川弘喜" fetchpriority="high"></picture>
       <div class="wrap">
-        <p class="role">GUITAR LESSON</p>
+        <p class="role rtk"><span class="tk-c">B-SIDE</span><span>LESSON</span></p>
         <h1 class="cp"><span class="l1">現場で培った経験を、</span><span class="l2"><em class="kw or">あなたのギター</em>へ。</span></h1>
         <p class="name">KOKI KITAGAWA</p>
         <p class="lead">ライブ・TV・レコーディングの現場で弾いているギタリストが、直接教えます。小岩のスタジオとオンラインで、初心者からプロを目指す方まで。</p>
-        <div class="cta">${book}<a class="btn line" href="#plans">料金を見る</a></div>
-        ${D.yoyaku ? `<a class="nx" data-next hidden href="yoyaku.html"><i class="nx-dot" aria-hidden="true"></i><span class="nx-l">最短の体験</span><b class="nx-t"></b><span class="nx-m"></span><span class="nx-a" aria-hidden="true">→</span></a>` : ""}
+        <div class="cta bk-one">${book}</div>
+        <a class="bk-sub" href="#plans">料金を見る<span aria-hidden="true">↓</span></a>
         ${statsHTML()}
       </div>
     </section>`;
