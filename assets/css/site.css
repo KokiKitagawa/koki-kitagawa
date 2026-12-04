@@ -2248,21 +2248,6 @@ section.s.lteach{padding:clamp(44px,6vw,80px) 0 clamp(8px,2vw,24px)}
 }
 .pcalc .p{white-space:nowrap}
 
-/* 2026-12-03 CAREER・CONTACT の背景：ぼかした写真をやめて、五線譜の線＋色の光に（サイトの五線譜とそろえる。北川くん「他のサイトとかぶらないように」） */
-.pbg i{background-image:none!important;opacity:1;filter:none}
-.pbg.blue i{background:radial-gradient(60% 50% at 78% 30%,rgba(77,125,255,.30),transparent 70%),radial-gradient(45% 40% at 15% 85%,rgba(120,80,255,.18),transparent 70%)}
-.pbg.amber i{background:radial-gradient(55% 50% at 20% 35%,rgba(255,116,23,.22),transparent 70%),radial-gradient(45% 45% at 85% 80%,rgba(255,154,77,.14),transparent 70%)}
-.pbg::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.55;
-  background:repeating-linear-gradient(180deg,rgba(190,205,235,.16) 0 1px,transparent 1px 10px) 0 0/100% 41px no-repeat;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent);mask:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
-.pbg::before{background:
-  repeating-linear-gradient(180deg,rgba(190,205,235,.15) 0 1px,transparent 1px 11px) 0 22%/100% 45px no-repeat,
-  repeating-linear-gradient(180deg,rgba(190,205,235,.11) 0 1px,transparent 1px 11px) 0 58%/100% 45px no-repeat,
-  repeating-linear-gradient(180deg,rgba(190,205,235,.08) 0 1px,transparent 1px 11px) 0 90%/100% 45px no-repeat}
-.pbg::after,.pbg.amber::after{background:linear-gradient(180deg,rgba(8,11,19,.9) 0%,rgba(8,11,19,0) 18%,rgba(8,11,19,0) 82%,rgba(8,11,19,.95) 100%)!important}
-.pbg.blue i{background:radial-gradient(60% 50% at 80% 25%,rgba(77,125,255,.34),transparent 70%),radial-gradient(45% 40% at 10% 85%,rgba(120,80,255,.22),transparent 70%)}
-.pbg.amber i{background:radial-gradient(55% 50% at 15% 30%,rgba(255,116,23,.28),transparent 70%),radial-gradient(45% 45% at 90% 85%,rgba(255,154,77,.18),transparent 70%)}
-
 /* 2026-12-04：レッスンのページの1画面目。ボタンは1つ（中に最短の日時）＋「料金を見る」は小さい文字のリンク。
    上の小さい英語はやめて、見出しと同じレコードの番号の形（B-SIDE）に（松田さんのサイトとかぶらないように・北川くん） */
 .hero .role.rtk{display:flex;align-items:center;gap:12px;max-width:340px;font:700 12px/1 var(--en);letter-spacing:.22em;color:var(--sub)}
