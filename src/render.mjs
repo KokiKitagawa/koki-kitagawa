@@ -278,7 +278,7 @@ export function buildOutputs(files){
         <h4 class="wc-sub">よくある質問</h4>
         <div class="faq wfaq">${(W.faq||[]).map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
         <button class="btn gr" type="button" data-open="お仕事">フォームで相談する</button>
-        ${agencyNote()}
+        ${""/* 2026-12-04：Plick Pluck の1行はなくした。フォームで楽曲提供を選んだときだけ出す（北川くん） */}
       </div>
     </div></section>`;
   }
@@ -485,7 +485,9 @@ export function buildOutputs(files){
           <div class="xf" data-for="お仕事">
             ${""/* 2026-11-24：Plick Pluck の案内は「楽曲提供」を選んだ人にだけ出す（ほかの依頼がまちがって Plick Pluck へ行かないように・北川くん） */}
             <fieldset class="opts" id="f_jobs"><legend>ご依頼の内容<i>必須・複数OK</i></legend>${["ギターREC","ライブサポート","カラオケ音源",SONG_JOB,"その他"].map(x=>`<label class="opt"><input type="checkbox" name="f_job" value="${x}"><span>${x}</span></label>`).join("")}<p class="err" hidden></p></fieldset>
-            <div id="f_agency" hidden>${agencyBox("楽曲提供のご依頼は、このフォームではなく Plick Pluck へご連絡ください。ギターREC・ライブサポートなど演奏のお仕事は、このままフォームから北川へどうぞ。")}</div>
+            <div id="f_agency" hidden>${(() => { const A = P.agency || {}; if(!A.publish || !A.url) return "";
+              /* 2026-12-04：楽曲提供を選んだときの案内は、短い1行＋ボタン1つだけ（北川くん） */
+              return `<div class="agency ag-go"><p><b>楽曲提供のご依頼は、${esc((A.names||[])[0]||"")} へ</b></p><a class="btn gr sm" href="${esc(A.url)}" target="_blank" rel="noopener">${esc((A.names||[])[0]||"")} のサイトへ<span aria-hidden="true">→</span></a></div>`; })()}</div>
             <fieldset class="opts" id="f_whoBox"><legend>ご依頼主<i>必須</i></legend>${["会社・団体","個人"].map(x=>`<label class="opt"><input type="radio" name="f_who" value="${x}"><span>${x}</span></label>`).join("")}<p class="err" hidden></p></fieldset>
             <div id="companyBox" hidden><label for="f_company">会社名・団体名<i>必須</i></label><input id="f_company" autocomplete="organization" placeholder="例：株式会社〇〇"><p class="err" hidden></p></div>
             <details class="yk-more"><summary><b>わかれば<wbr>書く<wbr>（任意）</b><small>使い道・<wbr>納期・<wbr>ご予算・<wbr>参考音源。<wbr>書いてもらえると、<wbr>お見積もりが<wbr>早くなります</small></summary>

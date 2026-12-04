@@ -2270,3 +2270,7 @@ section.s.lteach{padding:clamp(44px,6vw,80px) 0 clamp(8px,2vw,24px)}
   .hero .role.rtk{max-width:none;font-size:11px;margin-bottom:18px}
   .bk-sub{display:flex;justify-content:center;margin-top:14px}
 }
+
+/* 2026-12-04：フォームで楽曲提供を選んだときの Plick Pluck の案内（1行＋ボタン） */
+.agency.ag-go{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px}
+.agency.ag-go .btn{flex:none}
