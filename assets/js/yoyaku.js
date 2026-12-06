@@ -18,6 +18,7 @@
   const hm = t => part(t, { hour: "numeric", minute: "2-digit" });
   const full = t => { const d = new Date(t + 9 * 3600e3); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日（${wd(t)}）${hm(t)}〜`; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" })[c]);
+  const lineUrl = u => /^https:\/\/line\.me\//.test(String(u || "")) ? String(u) : "";   // 2026-12-05：LINE のリンクは line.me のものだけ使う（安全のため）
 
   let slots = null, mode = "", day = "", pick = [], prev = null, step = 1, seen = 1;
   const v = id => { const e = $(id); return e ? e.value : ""; };   // 2026-11-10：任意の質問をしぼった（ない欄は空で送る）
@@ -299,19 +300,19 @@
         + `<p>LINE に、確定のお知らせを送りました。${d.mode === "studio" ? "<b>スタジオのお部屋は、レッスンの前の日に北川が予約</b>して、場所を LINE でお知らせします。" : "当日の入り口（Google Meet のリンク）も、LINE のお知らせに入っています。"}</p>`
         + tks(true)
         + `<p class="small">予約の確認・キャンセルは、LINE のメニューの「体験レッスンの予約・確認・キャンセル」からできます。${demo ? "<br>（これは見本です。実際には送っていません）" : ""}</p>`
-        + (cfg.line ? `<a class="btn or" href="${esc(cfg.line)}">LINE のトークにもどる</a>` : "");
+        + (lineUrl(cfg.line) ? `<a class="btn or" href="${esc(lineUrl(cfg.line))}">LINE のトークにもどる</a>` : "");
       form.hidden = true; $("ykLine").hidden = true; el.hidden = false;
       el.scrollIntoView({ behavior: "smooth", block: "start" }); el.focus({ preventScroll: true });
       return;
     }
     /* 2026-11-10：メールで申し込んだ人にも、まず「LINE で予約を確定する」を大きく（北川くん）。送るとその場で確定して、お知らせは LINE に届く。
        LINE を使わない人は、下の小さいボタンから今までどおりメールで確定 */
-    if (r.lineOk && !r.mailWay) {
+    if (lineUrl(r.lineOk) && !r.mailWay) {
       el.innerHTML = `<div class="sk-gate yk-lgate"><span class="chip or">あと1つ</span><h3>LINE で予約を<wbr>確定しましょう</h3>`
         + `<p>確定のお知らせや、前の日のお知らせ・お部屋の場所が LINE に届きます。</p>`
         + tks(false)
         + `<ol class="sk-gs"><li>下のボタンを押すと、LINE が開きます</li><li>入っている文を、そのまま送ってください</li><li>その場で予約が確定します</li></ol>`
-        + `<a class="sk-lnb" id="ykLnOk" href="${esc(r.lineOk)}" target="_blank" rel="noopener"><span>LINE</span>LINE で予約を確定する</a>`
+        + `<a class="sk-lnb" id="ykLnOk" href="${esc(lineUrl(r.lineOk))}" target="_blank" rel="noopener"><span>LINE</span>LINE で予約を確定する</a>`
         + `<p class="sk-gw" id="ykLnWait" hidden>LINE で送ったら、このページに戻ってきてください。確定したか確かめています…</p>`
         + `<p class="small">${min}分以内に送ってください。公式LINE を友だち追加していない方は、追加してから送るとお知らせが届きます。</p>`
         + `<button type="button" class="sk-skip" id="ykMailWay">LINE を使わない（メールで確定する）</button></div>`;

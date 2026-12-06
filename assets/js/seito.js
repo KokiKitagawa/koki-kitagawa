@@ -109,14 +109,19 @@
   /* ---------- 最初の画面「まず LINE をつなぎましょう」（2026-11-10 北川くん） ----------
      LINE がまだの人（me.lineLink がある人）にだけ出す。LINE で送ってページに戻ると、読み直してつながったか確かめる（見ている間は4秒ごと、2分まで）。
      「LINE を使わない」を押したら、そのスマホでは次から出さない（localStorage） */
-  const SKIP = "kkLineSkip:" + (key || "demo");
+  // 2026-12-05：合言葉そのものは保存しない（短い印に変えて覚える。前の形で覚えていた人はそのまま引きつぐ）
+  const mark = s => { let h = 5381; for (const c of String(s)) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
+  const SKIP = "kkLineSkip2:" + mark(key || "demo"), OLD = "kkLineSkip:" + (key || "demo");
   let gateSkip = false, gateWait = false, gateTry = 0, gateTimer = 0;
-  try { gateSkip = localStorage.getItem(SKIP) === "1"; } catch (e) {}
+  try {
+    if (localStorage.getItem(OLD) === "1") { localStorage.setItem(SKIP, "1"); localStorage.removeItem(OLD); }
+    gateSkip = localStorage.getItem(SKIP) === "1";
+  } catch (e) {}
   function drawGate(){
     const on = !!(me && me.lineLink) && !gateSkip && step === 0, card = document.querySelector("#skHome .sk-me");
     $("skGate").hidden = !on; if (card) card.hidden = on;
     if (step === 0) $("skNotes").hidden = on;
-    if (on) { $("skGateName").textContent = me.name + " 様"; $("skGateBtn").href = me.lineLink; $("skGateWait").hidden = !gateWait; }
+    if (on) { $("skGateName").textContent = me.name + " 様"; $("skGateBtn").href = /^https:\/\/line\.me\//.test(String(me.lineLink)) ? me.lineLink : "#"; $("skGateWait").hidden = !gateWait; }
   }
   function gateCheck(){
     if (!gateWait || document.hidden) return;
